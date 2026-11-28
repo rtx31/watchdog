@@ -1,0 +1,68 @@
+{
+  "budgets": {
+    "maxCostUsd": 0,
+    "maxItemsPerRun": 50,
+    "maxWallClockMs": 600000
+  },
+  "dataDir": "./data",
+  "mockMode": true,
+  "scoreThreshold": 60,
+  "sources": [
+    {
+      "id": "fixture-research",
+      "kind": "fixture",
+      "label": "Bundled research sample (offline demo)",
+      "tier": 2,
+      "url": "fixtures/datasets/research-sample.json"
+    },
+    {
+      "id": "rss-arxiv-ai",
+      "kind": "rss",
+      "label": "arXiv cs.AI",
+      "tier": 1,
+      "url": "https://arxiv.org/rss/cs.AI"
+    },
+    {
+      "id": "rss-github-blog",
+      "kind": "rss",
+      "label": "GitHub Blog",
+      "tier": 2,
+      "url": "https://github.blog/feed/"
+    },
+    {
+      "id": "github-openai-agents",
+      "kind": "github",
+      "label": "openai/openai-agents-python commits",
+      "tier": 1,
+      "url": "openai/openai-agents-python"
+    }
+  ],
+  "topic": "autonomous AI agents, agent safety, and research workflows",
+  "topicKeywords": [
+    "autonomous agent",
+    "ai agent",
+    "agent safety",
+    "kill switch",
+    "guardrail",
+    "prompt injection",
+    "tool use",
+    "function calling",
+    "mcp",
+    "research agent",
+    "multi-agent",
+    "agentic",
+    "evaluation",
+    "benchmark",
+    "reliability",
+    "audit trail",
+    "agent",
+    "autonomous",
+    "safety",
+    "injection",
+    "audit",
+    "research",
+    "debate",
+    "reproducibility",
+    "tool"
+  ]
+}

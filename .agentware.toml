@@ -1,0 +1,3 @@
+# .agentware.toml — Agentware 2026 submission manifest
+track = "Research & Study"
+pitch = "WATCHDOG: an autonomous research scout that watches your sources, triages every item through a risk gate + 0-100 score, and stops cleanly when the evidence is bad."
