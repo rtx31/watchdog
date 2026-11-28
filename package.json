@@ -24,6 +24,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "trap-pack": "npm run build && node dist/index.js trap-pack",
+    "trap-pack:official": "npm run build && node dist/index.js trap-pack-official",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "type": "module",

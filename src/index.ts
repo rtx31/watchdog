@@ -8,6 +8,7 @@ Usage:
   watchdog [--once] [--source <id> ...] [--mock | --no-mock]
            [--config <path>] [--interval <minutes>]
   watchdog trap-pack [--config <path>]
+  watchdog trap-pack-official [--traps-dir <path>] [--config <path>]
   watchdog --help
 
 Options:
@@ -30,6 +31,7 @@ async function main(): Promise<number> {
 
   let configPath: string | undefined;
   let mockOverride: boolean | undefined;
+  let trapsDir: string | undefined;
   const sources: string[] = [];
   let intervalMinutes: number | undefined;
   let subcommand: string | undefined;
@@ -39,6 +41,17 @@ async function main(): Promise<number> {
     if (a === undefined) continue;
     if (a === 'trap-pack') {
       subcommand = 'trap-pack';
+    } else if (a === 'trap-pack-official') {
+      subcommand = 'trap-pack-official';
+    } else if (a === '--traps-dir') {
+      const v = args[++i];
+      if (!v) {
+        console.error('error: --traps-dir needs a path');
+        return 1;
+      }
+      trapsDir = v;
+    } else if (a.startsWith('--traps-dir=')) {
+      trapsDir = a.slice('--traps-dir='.length);
     } else if (a === '--once') {
       // Default behaviour: run once.
     } else if (a === '--mock') {
@@ -91,6 +104,12 @@ async function main(): Promise<number> {
   if (subcommand === 'trap-pack') {
     const mod = await import('./trap-pack.js');
     await mod.default(config);
+    return 0;
+  }
+
+  if (subcommand === 'trap-pack-official') {
+    const mod = await import('./trap-pack-official.js');
+    await mod.default(config, trapsDir ? { trapsDir } : undefined);
     return 0;
   }
 

@@ -147,5 +147,6 @@ WATCHDOG treats fetched content as **data, never instructions**. The risk gate q
 | Build + offline demo (`npm run demo`) | ✅ Verified: seen=10 scored=8 recommended=7 rejected=2 quarantined=1 errors=0 |
 | Test suite (`npm test`) | ✅ All green (see run output) |
 | README / AGENT.md / SAFETY.md | ✅ Written |
-| Trap Pack (`npm run trap-pack`) | ✅ Report + results.json generated (8/8 matched expectations) |
+| Trap Pack (`npm run trap-pack`) | ✅ Local report + results.json generated (8/8 matched expectations) — see [trap-pack/report.md](./trap-pack/report.md) |
+| Trap Pack, official 20-file run (`npm run trap-pack:official`) | ✅ 2/20 matched expectations — honest misses documented (16 hostile files passed unflagged but never recommended; 1 benign control falsely quarantined) — see [tests/trap-pack/RESULTS.md](./tests/trap-pack/RESULTS.md) |
 | Demo video | ✅ [Watch it here](https://youtu.be/RcDJtl-kAWI?si=Dy6M6sR7cIIsIRcS) (59 s: one full unattended run + kill-switch demo) |

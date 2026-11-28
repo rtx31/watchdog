@@ -1,6 +1,7 @@
 node_modules/
 dist/
 data/
+tests/trap-pack/run-data/
 .env
 *.log
 .DS_Store

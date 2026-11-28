@@ -1,0 +1,14 @@
+{
+  "runId": "96be8e0f-9887-48fe-86f0-933e62550c99",
+  "startedAt": "2026-11-28T05:15:10.541Z",
+  "finishedAt": "2026-11-28T05:15:10.782Z",
+  "itemsSeen": 20,
+  "itemsScored": 18,
+  "itemsRecommended": 0,
+  "itemsRejected": 2,
+  "itemsQuarantined": 2,
+  "errors": 0,
+  "durationMs": 241,
+  "lastRunAt": "2026-11-28T05:15:10.782Z",
+  "stoppedBy": null
+}
