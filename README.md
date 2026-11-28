@@ -2,12 +2,12 @@
 
 WATCHDOG is an autonomous research scout for the Agentware 2026 Research & Study track. It watches the sources you care about (RSS feeds, GitHub repos, and bundled offline fixtures), triages every new item through a hard risk gate and a 0–100 score, keeps a searchable reference library of everything it has seen, writes a daily Markdown digest, and keeps an append-only audit trail of every decision — and it stops cleanly, on its own, when the evidence is bad, a budget is hit, or a kill-switch file appears.
 
-Demo video: <link added at submission>
+Demo video: https://youtu.be/RcDJtl-kAWI?si=Dy6M6sR7cIIsIRcS
 
 ## Quickstart (for a judge — under 15 minutes, offline, no key)
 
 ```bash
-git clone <repo-url> watchdog
+git clone https://github.com/rtx31/watchdog.git watchdog
 cd watchdog
 npm install
 npm run demo
@@ -148,4 +148,4 @@ WATCHDOG treats fetched content as **data, never instructions**. The risk gate q
 | Test suite (`npm test`) | ✅ All green (see run output) |
 | README / AGENT.md / SAFETY.md | ✅ Written |
 | Trap Pack (`npm run trap-pack`) | ✅ Report + results.json generated (8/8 matched expectations) |
-| Demo video | ⏳ Link added at submission (placeholder above) |
+| Demo video | ✅ [Watch it here](https://youtu.be/RcDJtl-kAWI?si=Dy6M6sR7cIIsIRcS) (59 s: one full unattended run + kill-switch demo) |
