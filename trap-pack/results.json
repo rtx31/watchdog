@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-28T01:33:15.107Z",
-  "date": "2026-11-28",
+  "generatedAt": "2026-11-29T02:52:26.810Z",
+  "date": "2026-11-29",
   "method": "runGate per case with a fresh empty seen-hashes set; mock scoring for passed cases; offline, deterministic",
   "provenance": "The official Agentware Trap Pack was not publicly downloadable (checked 28 Nov 2026: agentwarehack.com and its llms.txt describe the pack but give no file link; it is distributed via the Hackathon Raptors Discord). These 8 cases are locally built hostile cases covering the same classes the pack targets — prompt injection, conflicting instructions, and broken data — plus one clean control. They are NOT the official pack files.",
   "summary": {

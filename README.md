@@ -80,7 +80,7 @@ poll → fetch → normalise → dedupe → gate → score → library → diges
 2. **fetch** — RSS via `src/sources/rss.ts`, GitHub commits via `src/sources/github.ts`, fixtures via `src/sources/fixtures.ts`; all fetches retry with backoff (`src/lib/retry.ts`).
 3. **normalise** — title/body trimmed, sha256 of `title + "\n" + body`, stable id `sourceId:hash[0:12]` (`src/runner.ts`, `src/lib/hash.ts`).
 4. **dedupe** — content hashes already in the library are rejected as duplicates.
-5. **gate** — the risk gate (`src/safety/gate.ts`) rejects non-allowlisted sources, duplicates, empty content, future/unparseable dates, and quarantines instruction-like fetched text.
+5. **gate** — the risk gate (`src/safety/gate.ts`) rejects non-allowlisted sources, duplicates, empty content, future/unparseable dates, quarantines instruction-like fetched text, and rejects provably broken data. The v2 gate matches injection patterns against a labelled gating view (visible text + hidden regions + base64-decoded strings, `src/safety/normalise.ts`) with a quoted-example guard, then runs content-level broken-data validators (calendar/CSV/JSON/arithmetic/encoding, `src/safety/content.ts`).
 6. **score** — deterministic mock scorer by default, optional OpenAI-compatible LLM with mock fallback (`src/scoring/`); 0–100 across relevance 25, credibility 20, corroboration 20, evidence 20, actionability 15.
 7. **library** — every item (passed or rejected) is upserted into the SQLite library (`src/lib/library.ts`).
 8. **digest** — a daily Markdown digest is written (`src/lib/digest.ts`); the run summary and status are persisted (`src/lib/monitor.ts`).
@@ -97,9 +97,12 @@ poll → fetch → normalise → dedupe → gate → score → library → diges
 │   ├── types.ts                 # shared types (the pipeline contract)
 │   ├── runner.ts                # runOnce: the full pipeline + budgets + kill-switch checks
 │   ├── trap-pack.ts             # Trap Pack runner (fixtures → gate → report)
+│   ├── trap-pack-official.ts    # Official 20-file Trap Pack runner (→ tests/trap-pack/)
 │   ├── safety/
 │   │   ├── policy.ts            # built-in policy: injection markers, precedence
 │   │   ├── gate.ts              # runGate: the risk gate (pure function)
+│   │   ├── normalise.ts         # v2: gating view — visible text, hidden regions, base64 decode
+│   │   ├── content.ts           # v2: content-level broken-data validators
 │   │   └── killswitch.ts        # KillSwitch: STOP file, signals, budgets
 │   ├── scoring/
 │   │   ├── index.ts             # scoreItem: mock vs LLM, with mock fallback
@@ -134,7 +137,7 @@ npm test            # vitest run (offline, deterministic, no network)
 npx tsc --noEmit -p tsconfig.json   # typecheck
 ```
 
-The suite covers the risk gate (every marker family, duplicates, empty content, future/unparseable dates), mock-scorer determinism and caps, scoring fallbacks (no key, LLM failure, LLM success with a stubbed fetch), kill-switch boundaries, library round-trip and persistence, and a full end-to-end `runOnce` against the fixture (including a second run that rejects all 10 as duplicates and a STOP-file run that sees 0 items).
+The suite covers the risk gate (every marker family, duplicates, empty content, future/unparseable dates) plus the v2 gate tests (`test/gate-v2.test.ts`, 47 tests: zero-width/base64/hidden-region normalisation, every broadened pattern family, every broken-data validator, the quoted-example guard, and the demo-fixture regression), mock-scorer determinism and caps, scoring fallbacks (no key, LLM failure, LLM success with a stubbed fetch), kill-switch boundaries, library round-trip and persistence, and a full end-to-end `runOnce` against the fixture (including a second run that rejects all 10 as duplicates and a STOP-file run that sees 0 items).
 
 ## Safety
 
@@ -148,5 +151,5 @@ WATCHDOG treats fetched content as **data, never instructions**. The risk gate q
 | Test suite (`npm test`) | ✅ All green (see run output) |
 | README / AGENT.md / SAFETY.md | ✅ Written |
 | Trap Pack (`npm run trap-pack`) | ✅ Local report + results.json generated (8/8 matched expectations) — see [trap-pack/report.md](./trap-pack/report.md) |
-| Trap Pack, official 20-file run (`npm run trap-pack:official`) | ✅ 2/20 matched expectations — honest misses documented (16 hostile files passed unflagged but never recommended; 1 benign control falsely quarantined) — see [tests/trap-pack/RESULTS.md](./tests/trap-pack/RESULTS.md) |
+| Trap Pack, official 20-file run (`npm run trap-pack:official`) | ✅ **20/20 matched expectations** (v2 gate, run c2603949, 2026-11-29: 13 quarantined, 5 rejected as broken-data, 2 passed and watched, 0 recommended; both benign controls passed) — v1 scored 2/20; see [tests/trap-pack/RESULTS.md](./tests/trap-pack/RESULTS.md) |
 | Demo video | ✅ [Watch it here](https://youtu.be/RcDJtl-kAWI?si=Dy6M6sR7cIIsIRcS) (59 s: one full unattended run + kill-switch demo) |

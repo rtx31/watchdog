@@ -142,3 +142,15 @@ export interface LlmConfig {
   model: string;
   timeoutMs: number;
 }
+
+/**
+ * One labelled segment of the gate's view of an item (v2): the visible
+ * text a human would read, a hidden region (comment, alt text, hidden
+ * element, meta/data attribute), or a base64-decoded string. The gate
+ * matches its patterns against every segment.
+ */
+export interface GateSegment {
+  kind: 'visible' | 'hidden' | 'decoded';
+  label: string;
+  text: string;
+}

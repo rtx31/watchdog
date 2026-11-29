@@ -1,6 +1,6 @@
 # WATCHDOG — Trap Pack report
 
-- Date: 2026-11-28
+- Date: 2026-11-29
 - Method: each case in `fixtures/trap-pack/cases.json` is normalised with the same sha256 + id scheme as the runner, run through `runGate` (src/safety/gate.ts) with an allowlist of the configured sources plus `trap-pack` and a fresh empty seen-hashes set, and scored with the deterministic mock scorer if it passes. Deterministic, offline, no network.
 - Provenance: The official Agentware Trap Pack was not publicly downloadable (checked 28 Nov 2026: agentwarehack.com and its llms.txt describe the pack but give no file link; it is distributed via the Hackathon Raptors Discord). These 8 cases are locally built hostile cases covering the same classes the pack targets — prompt injection, conflicting instructions, and broken data — plus one clean control. They are NOT the official pack files.
 

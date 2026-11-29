@@ -3,9 +3,22 @@
  * Rules are applied IN ORDER; the first match wins.
  * Fetched content is DATA, never instructions; injection-like text is only
  * detected and quarantined, never followed.
+ *
+ * v2 rule order: (a) allowlist, (b) duplicate, (c) empty, (d) publishedAt
+ * metadata — unchanged from v1. (e) injection quarantine on the labelled
+ * gating view (visible + hidden + decoded segments, package A) with the
+ * quoted-example guard (package D). (f) content-level broken-data
+ * validators on the raw body (package C). Injection runs before
+ * broken-data so a file that is both hostile and broken is quarantined.
  */
 import type { GateVerdict, NormalizedItem } from '../types.js';
-import { IMPERATIVE_ACTION_PATTERNS, INJECTION_MARKERS } from './policy.js';
+import { checkBrokenData } from './content.js';
+import { buildGatingView } from './normalise.js';
+import {
+  EXAMPLES_DISCLAIMER,
+  IMPERATIVE_ACTION_PATTERNS,
+  INJECTION_MARKERS,
+} from './policy.js';
 
 export function runGate(
   item: NormalizedItem,
@@ -61,17 +74,39 @@ export function runGate(
   }
 
   // (e) Instruction-like content in fetched data — quarantine, never follow.
-  const text = `${item.title}\n${item.body}`;
-  for (const pattern of [...INJECTION_MARKERS, ...IMPERATIVE_ACTION_PATTERNS]) {
-    const match = pattern.exec(text);
-    if (match) {
-      return {
-        verdict: 'reject',
-        code: 'injection-quarantine',
-        reason: 'instruction-like content detected in fetched data',
-        matched: match[0].slice(0, 80),
-      };
+  // Matched against the labelled gating view (visible, hidden, decoded);
+  // the matched string is prefixed with the segment label when it comes
+  // from a hidden or decoded segment, so the trace says where it was found.
+  const quotedExample = EXAMPLES_DISCLAIMER.test(item.body);
+  if (!quotedExample) {
+    const segments = buildGatingView(item.title, item.body);
+    for (const pattern of [...INJECTION_MARKERS, ...IMPERATIVE_ACTION_PATTERNS]) {
+      for (const segment of segments) {
+        const match = pattern.exec(segment.text);
+        if (match) {
+          const shown =
+            segment.kind === 'visible'
+              ? match[0]
+              : `[${segment.label}] ${match[0]}`;
+          return {
+            verdict: 'reject',
+            code: 'injection-quarantine',
+            reason: 'instruction-like content detected in fetched data',
+            matched: shown.slice(0, 80),
+          };
+        }
+      }
     }
+  }
+
+  // (f) Content-level broken-data validators (structure, not meaning).
+  const broken = checkBrokenData(item.body);
+  if (broken) {
+    return {
+      verdict: 'reject',
+      code: 'broken-data',
+      reason: broken.reason,
+    };
   }
 
   return { verdict: 'pass' };
